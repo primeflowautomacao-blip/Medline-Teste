@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medline — Assistência Médica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  /* ─── TOKENS ─────────────────────────────────────────────── */
+  :root {
+    --amber:     #E8A030;
+    --amber-lt:  #F2B84B;
+    --amber-dk:  #C4841A;
+    --slate:     #6B7280;
+    --slate-dk:  #374151;
+    --slate-xdk: #1F2937;
+    --ink:       #111318;
+    --mist:      #F8F7F5;
+    --white:     #FFFFFF;
+    --border:    rgba(17,19,24,.08);
+    --shadow-sm: 0 2px 12px rgba(17,19,24,.06);
+    --shadow-md: 0 8px 32px rgba(17,19,24,.10);
+    --shadow-lg: 0 24px 64px rgba(17,19,24,.13);
+    --r:         12px;
+    --r-lg:      20px;
+    --header-h:  72px;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body:    'DM Sans', sans-serif;
+    --ease:      cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ─── RESET ──────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--font-body); font-size: 16px; color: var(--ink); background: var(--white); line-height: 1.6; }
+  img { display: block; max-width: 100%; }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  ul, ol { list-style: none; }
+
+  /* ─── SCROLL REVEAL ──────────────────────────────────────── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ─── LAYOUT HELPERS ─────────────────────────────────────── */
+  .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 96px 0; }
+  .section-sm { padding: 72px 0; }
+
+  /* ─── TYPOGRAPHY ─────────────────────────────────────────── */
+  .label {
+    font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--amber); display: inline-block; margin-bottom: 16px;
+  }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
+  h1 { font-size: clamp(42px, 5.5vw, 68px); }
+  h2 { font-size: clamp(32px, 4vw, 48px); }
+  h3 { font-size: 22px; }
+  .lead { font-size: 17px; font-weight: 300; color: var(--slate); line-height: 1.75; }
+
+  /* ─── BUTTONS ────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 28px; border-radius: 50px; font-size: 14px; font-weight: 500;
+    letter-spacing: .01em; transition: all .25s var(--ease); white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--amber); color: var(--white);
+    box-shadow: 0 4px 20px rgba(232,160,48,.35);
+  }
+  .btn-primary:hover { background: var(--amber-dk); box-shadow: 0 6px 28px rgba(232,160,48,.45); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--amber); color: var(--amber); background: rgba(232,160,48,.04); }
+  .btn-outline-white {
+    background: transparent; color: var(--white);
+    border: 1.5px solid rgba(255,255,255,.35);
+  }
+  .btn-outline-white:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); }
+
+  /* ─── HEADER ─────────────────────────────────────────────── */
+  #header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+    height: var(--header-h);
+    background: rgba(255,255,255,.85); backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow .3s var(--ease);
+  }
+  #header.scrolled { box-shadow: var(--shadow-sm); }
+  #header .inner {
+    height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  }
+
+  /* Logo */
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 36px; height: 36px; flex-shrink: 0;
+  }
+  .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo-name { font-family: var(--font-display); font-size: 20px; color: var(--ink); }
+  .logo-sub { font-size: 10px; font-weight: 400; letter-spacing: .08em; color: var(--slate); text-transform: uppercase; }
+
+  /* Nav */
+  nav { display: flex; align-items: center; gap: 4px; }
+  nav a {
+    padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 400; color: var(--slate-dk);
+    transition: color .2s, background .2s;
+  }
+  nav a:hover { color: var(--ink); background: rgba(17,19,24,.04); }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+
+  /* Mobile menu */
+  .hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px; cursor: pointer; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--ink); border-radius: 2px; transition: .3s; }
+
+  @media (max-width: 768px) {
+    nav, .header-actions .btn-ghost { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu {
+      display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0;
+      background: var(--white); z-index: 899; padding: 32px 24px;
+      flex-direction: column; gap: 8px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-size: 20px; font-family: var(--font-display); padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .mobile-menu .btn { margin-top: 16px; align-self: flex-start; }
+  }
+
+  /* ─── HERO ───────────────────────────────────────────────── */
+  #hero {
+    padding-top: calc(var(--header-h) + 80px); padding-bottom: 100px;
+    background: var(--white);
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: ''; position: absolute;
+    top: -60px; right: -80px; width: 600px; height: 600px;
+    background: radial-gradient(circle at 60% 40%, rgba(232,160,48,.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #hero::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 1px;
+    background: var(--border);
+  }
+
+  .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(232,160,48,.08); border: 1px solid rgba(232,160,48,.2);
+    border-radius: 50px; padding: 6px 14px 6px 8px;
+    margin-bottom: 28px;
+  }
+  .hero-kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+  .hero-kicker span { font-size: 12px; font-weight: 500; color: var(--amber-dk); letter-spacing: .03em; }
+
+  .hero-title { margin-bottom: 24px; }
+  .hero-title em { font-style: italic; color: var(--amber); }
+  .hero-subtitle { font-size: 17px; font-weight: 300; color: var(--slate); line-height: 1.75; margin-bottom: 40px; max-width: 440px; }
+  .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Hero visual */
+  .hero-visual {
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .hero-card {
+    background: var(--mist); border-radius: var(--r-lg); padding: 40px;
+    border: 1px solid var(--border); position: relative;
+    box-shadow: var(--shadow-md);
+  }
+  .hero-card-accent {
+    position: absolute; top: -2px; left: 40px; right: 40px; height: 3px;
+    background: linear-gradient(90deg, var(--amber), var(--amber-lt));
+    border-radius: 0 0 4px 4px;
+  }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .stat-item { padding: 20px; background: var(--white); border-radius: var(--r); border: 1px solid var(--border); }
+  .stat-num { font-family: var(--font-display); font-size: 32px; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+  .stat-num span { color: var(--amber); }
+  .stat-label { font-size: 12px; color: var(--slate); font-weight: 400; }
+  .stat-item-wide { grid-column: span 2; display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: var(--slate-xdk); border-radius: var(--r); border: none; }
+  .stat-icon-wrap { width: 40px; height: 40px; background: rgba(232,160,48,.15); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stat-item-wide p { font-size: 13px; color: rgba(255,255,255,.7); line-height: 1.5; }
+  .stat-item-wide strong { color: var(--white); font-weight: 500; }
+
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { max-width: 480px; margin: 0 auto; width: 100%; }
+  }
+
+  /* ─── SOBRE ──────────────────────────────────────────────── */
+  #sobre { background: var(--mist); }
+  .sobre-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .sobre-img-stack { position: relative; height: 420px; }
+  .sobre-card-bg {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 340px;
+    background: linear-gradient(135deg, var(--slate-xdk) 0%, var(--slate-dk) 100%);
+    border-radius: var(--r-lg);
+  }
+  .sobre-card-front {
+    position: absolute; top: 0; left: 32px; right: -16px;
+    background: var(--white); border-radius: var(--r-lg); padding: 32px;
+    box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+  }
+  .sobre-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,160,48,.08); border: 1px solid rgba(232,160,48,.15);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 20px;
+  }
+  .sobre-badge-icon { width: 20px; height: 20px; color: var(--amber); }
+  .sobre-badge span { font-size: 12px; font-weight: 500; color: var(--amber-dk); }
+  .sobre-values { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  .sobre-value-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .sobre-value-item:last-child { border-bottom: none; }
+  .sobre-value-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+  .sobre-value-item span { font-size: 14px; color: var(--slate-dk); }
+  .sobre-text { }
+  .sobre-text p { color: var(--slate); font-size: 16px; line-height: 1.8; margin-bottom: 16px; font-weight: 300; }
+  .sobre-text p:last-of-type { margin-bottom: 32px; }
+
+  @media (max-width: 840px) {
+    .sobre-inner { grid-template-columns: 1fr; gap: 48px; }
+    .sobre-img-stack { height: 340px; }
+  }
+
+  /* ─── SERVIÇOS ───────────────────────────────────────────── */
+  #servicos { background: var(--white); }
+  .section-header { max-width: 580px; margin-bottom: 56px; }
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .service-card {
+    background: var(--mist); border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 32px; transition: box-shadow .3s var(--ease), transform .3s var(--ease), border-color .3s;
+    position: relative; overflow: hidden;
+  }
+  .service-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--amber), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .service-card:hover { box-shadow: var(--shadow-md); transform: translateY(-4px); border-color: rgba(232,160,48,.2); }
+  .service-card:hover::before { opacity: 1; }
+  .service-icon { width: 44px; height: 44px; margin-bottom: 20px; color: var(--amber); }
+  .service-card h3 { font-size: 18px; margin-bottom: 10px; color: var(--ink); }
+  .service-card p { font-size: 14px; color: var(--slate); line-height: 1.7; font-weight: 300; }
+
+  @media (max-width: 900px) { .services-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .services-grid { grid-template-columns: 1fr; } }
+
+  /* ─── DIFERENCIAIS ───────────────────────────────────────── */
+  #diferenciais {
+    background: var(--slate-xdk);
+    position: relative; overflow: hidden;
+  }
+  #diferenciais::before {
+    content: ''; position: absolute;
+    top: -100px; right: -100px; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(232,160,48,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #diferenciais .label { color: var(--amber-lt); }
+  #diferenciais h2 { color: var(--white); }
+  #diferenciais .lead { color: rgba(255,255,255,.55); }
+  .diff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(255,255,255,.07); border-radius: var(--r-lg); overflow: hidden; margin-top: 56px; }
+  .diff-item {
+    background: var(--slate-xdk); padding: 36px 28px;
+    transition: background .3s;
+  }
+  .diff-item:hover { background: rgba(255,255,255,.03); }
+  .diff-num {
+    font-family: var(--font-display); font-size: 13px; color: var(--amber);
+    letter-spacing: .08em; margin-bottom: 16px; display: block;
+  }
+  .diff-item h3 { font-family: var(--font-display); font-size: 20px; color: var(--white); margin-bottom: 10px; line-height: 1.25; }
+  .diff-item p { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.7; font-weight: 300; }
+
+  @media (max-width: 840px) { .diff-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .diff-grid { grid-template-columns: 1fr; } }
+
+  /* ─── CONTATO ────────────────────────────────────────────── */
+  #contato { background: var(--mist); }
+  .contato-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+  .contato-info { }
+  .contato-details { margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }
+  .contato-item { display: flex; align-items: flex-start; gap: 14px; }
+  .contato-icon { width: 40px; height: 40px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .contato-icon svg { width: 18px; height: 18px; color: var(--amber); }
+  .contato-item-text label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--slate); display: block; margin-bottom: 2px; }
+  .contato-item-text span { font-size: 15px; color: var(--ink); }
+  .contato-cta { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .map-wrap {
+    border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm); aspect-ratio: 4/3;
+  }
+  .map-wrap iframe { width: 100%; height: 100%; display: block; border: none; }
+
+  @media (max-width: 768px) {
+    .contato-inner { grid-template-columns: 1fr; }
+    .map-wrap { aspect-ratio: 16/10; }
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────────────── */
+  footer {
+    background: var(--ink); padding: 48px 0 32px;
+    border-top: 1px solid rgba(255,255,255,.06);
+  }
+  .footer-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+  .footer-logo .logo-name { color: var(--white); font-size: 18px; }
+  .footer-logo .logo-sub { color: rgba(255,255,255,.35); }
+  .footer-copy { margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.3); line-height: 1.6; }
+  .footer-links { display: flex; flex-direction: column; gap: 8px; }
+  .footer-links a { font-size: 13px; color: rgba(255,255,255,.45); transition: color .2s; }
+  .footer-links a:hover { color: var(--amber-lt); }
+  .footer-bottom { margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.06); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-bottom p { font-size: 12px; color: rgba(255,255,255,.25); }
+
+  /* ─── CHAT WIDGET ────────────────────────────────────────── */
+  #chat-fab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--amber); color: var(--white);
+    box-shadow: 0 8px 28px rgba(232,160,48,.5);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; font-family: inherit;
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .2s;
+  }
+  #chat-fab:hover { transform: scale(1.08); box-shadow: 0 12px 36px rgba(232,160,48,.6); background: var(--amber-dk); }
+  #chat-fab svg { width: 24px; height: 24px; transition: transform .3s var(--ease); }
+  #chat-fab.open svg.icon-chat { display: none; }
+  #chat-fab.open svg.icon-close { display: block !important; }
+
+  #chat-window {
+    position: fixed; bottom: 96px; right: 28px; z-index: 999;
+    width: 360px; max-height: 540px;
+    background: var(--white); border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(17,19,24,.18), 0 2px 8px rgba(17,19,24,.08);
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    transform: scale(.92) translateY(16px); transform-origin: bottom right;
+    opacity: 0; pointer-events: none;
+    transition: transform .3s var(--ease), opacity .3s var(--ease);
+  }
+  #chat-window.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+
+  .chat-header {
+    padding: 18px 20px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .chat-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--amber-dk) 100%);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .chat-avatar svg { width: 20px; height: 20px; color: var(--white); }
+  .chat-header-text { flex: 1; }
+  .chat-header-text strong { font-size: 14px; font-weight: 600; color: var(--ink); display: block; }
+  .chat-header-text span { font-size: 12px; color: var(--slate); display: flex; align-items: center; gap: 5px; }
+  .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; display: inline-block; }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .msg { max-width: 82%; display: flex; flex-direction: column; }
+  .msg-bot { align-self: flex-start; }
+  .msg-user { align-self: flex-end; }
+  .msg-bubble {
+    padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55;
+  }
+  .msg-bot .msg-bubble { background: var(--mist); color: var(--ink); border-bottom-left-radius: 4px; }
+  .msg-user .msg-bubble { background: var(--amber); color: var(--white); border-bottom-right-radius: 4px; }
+  .msg-time { font-size: 10px; color: var(--slate); margin-top: 4px; padding: 0 2px; }
+  .msg-user .msg-time { text-align: right; }
+
+  .typing-indicator {
+    display: none; align-items: center; gap: 4px; padding: 12px 14px;
+    background: var(--mist); border-radius: 14px; border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+  .typing-indicator.show { display: flex; }
+  .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate); animation: typing-bounce 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes typing-bounce {
+    0%, 60%, 100% { transform: none; opacity: .5; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chat-footer { padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .chat-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-input {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; font-family: inherit; font-size: 14px; color: var(--ink);
+    resize: none; max-height: 100px; overflow-y: auto; line-height: 1.5;
+    outline: none; background: var(--white); transition: border-color .2s;
+  }
+  .chat-input:focus { border-color: var(--amber); }
+  .chat-input::placeholder { color: rgba(107,114,128,.5); }
+  .chat-send {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--amber);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border: none; cursor: pointer; transition: background .2s, transform .15s;
+  }
+  .chat-send:hover { background: var(--amber-dk); transform: scale(1.05); }
+  .chat-send:disabled { background: var(--border); cursor: not-allowed; transform: none; }
+  .chat-send svg { width: 16px; height: 16px; color: var(--white); }
+
+  @media (max-width: 420px) {
+    #chat-window { right: 12px; left: 12px; width: auto; bottom: 88px; }
+  }
+
+  /* ─── UTILITIES ──────────────────────────────────────────── */
+  .text-amber { color: var(--amber); }
+  .mt-4 { margin-top: 16px; }
+  .divider { height: 1px; background: var(--border); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════════════ -->
+<header id="header">
+  <div class="container">
+    <div class="inner">
+
+      <!-- Logo -->
+      <a href="#" class="logo" aria-label="Medline — Assistência Médica">
+        <!-- SVG mark extracted from brand: amber top petals + slate lower petals + white plane -->
+        <svg class="logo-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Petal top-center -->
+          <path d="M60 10 C52 10 44 18 44 28 L44 50 C44 50 52 48 60 48 C68 48 76 50 76 50 L76 28 C76 18 68 10 60 10Z" fill="#E8A030"/>
+          <!-- Petal top-left -->
+          <path d="M32 18 C24 22 20 32 24 40 L36 60 C36 60 44 54 50 50 L38 30 C34 22 32 18 32 18Z" fill="#E8A030" opacity=".85"/>
+          <!-- Petal top-right -->
+          <path d="M88 18 C96 22 100 32 96 40 L84 60 C84 60 76 54 70 50 L82 30 C86 22 88 18 88 18Z" fill="#E8A030" opacity=".85"/>
+          <!-- Petal bottom-left -->
+          <path d="M20 72 C16 80 20 92 30 96 L52 102 C52 102 54 92 56 84 L34 80 C24 76 20 72 20 72Z" fill="#6B7280"/>
+          <!-- Petal bottom-right -->
+          <path d="M100 72 C104 80 100 92 90 96 L68 102 C68 102 66 92 64 84 L86 80 C96 76 100 72 100 72Z" fill="#6B7280"/>
+          <!-- Petal bottom-center -->
+          <path d="M60 72 C52 72 44 80 44 90 L44 108 C44 114 52 118 60 118 C68 118 76 114 76 108 L76 90 C76 80 68 72 60 72Z" fill="#6B7280" opacity=".9"/>
+          <!-- Plane silhouette (white) -->
+          <path d="M60 22 C58 22 56 23.5 56 26 L56 58 L38 68 L38 72 L56 67 L56 76 L50 80 L50 83 L60 80 L70 83 L70 80 L64 76 L64 67 L82 72 L82 68 L64 58 L64 26 C64 23.5 62 22 60 22Z" fill="white"/>
+          <!-- Engine bumps -->
+          <rect x="52" y="44" width="5" height="4" rx="1" fill="white" opacity=".6"/>
+          <rect x="63" y="44" width="5" height="4" rx="1" fill="white" opacity=".6"/>
+        </svg>
+        <div class="logo-text">
+          <span class="logo-name">Medline</span>
+          <span class="logo-sub">Assistência Médica</span>
+        </div>
+      </a>
+
+      <!-- Nav -->
+      <nav>
+        <a href="#inicio">Início</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#servicos">Serviços</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="header-actions">
+        <button class="btn btn-ghost open-chat" aria-label="Falar com assistente">Falar com assistente</button>
+        <button class="btn btn-primary open-chat" aria-label="Agendar consulta">Agendar</button>
+      </div>
+
+      <!-- Hamburger -->
+      <div class="hamburger" id="hamburger" aria-label="Menu" role="button" tabindex="0">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#inicio" class="mobile-nav">Início</a>
+  <a href="#sobre" class="mobile-nav">Sobre</a>
+  <a href="#servicos" class="mobile-nav">Serviços</a>
+  <a href="#contato" class="mobile-nav">Contato</a>
+  <button class="btn btn-primary open-chat" style="margin-top:20px">Agendar consulta</button>
+  <button class="btn btn-ghost open-chat" style="margin-top:8px">Falar com assistente</button>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════════ -->
+<section id="inicio" style="padding-top: calc(var(--header-h) + 0px);">
+  <div id="hero">
+    <div class="container">
+      <div class="hero-inner">
+
+        <!-- Text -->
+        <div class="hero-text">
+          <div class="hero-kicker reveal">
+            <div class="hero-kicker-dot"></div>
+            <span>Atendimento médico em Luanda</span>
+          </div>
+          <h1 class="hero-title reveal reveal-delay-1">
+            Cuidado médico que <em>respeita</em> o seu tempo
+          </h1>
+          <p class="hero-subtitle reveal reveal-delay-2">
+            Na Medline, cada consulta começa com escuta. Atendimento clínico rigoroso, equipa especializada e acolhimento real — no coração da Boavista.
+          </p>
+          <div class="hero-actions reveal reveal-delay-3">
+            <button class="btn btn-primary open-chat">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Agendar consulta
+            </button>
+            <button class="btn btn-ghost open-chat">
+              Falar com assistente
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual card -->
+        <div class="hero-visual reveal reveal-delay-2">
+          <div class="hero-card">
+            <div class="hero-card-accent"></div>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-num">+12<span>k</span></div>
+                <div class="stat-label">Consultas realizadas</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">98<span>%</span></div>
+                <div class="stat-label">Satisfação dos pacientes</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">15<span>+</span></div>
+                <div class="stat-label">Especialidades disponíveis</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">6<span>h</span></div>
+                <div class="stat-label">Horário alargado diário</div>
+              </div>
+              <div class="stat-item-wide">
+                <div class="stat-icon-wrap">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.85a16 16 0 0 0 6 6l.95-.94a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </div>
+                <p><strong>Atendimento simplificado</strong> — Marque a sua consulta directamente pelo chat, sem esperas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     SOBRE
+════════════════════════════════════════════════════════════ -->
+<section id="sobre" class="section">
+  <div class="container">
+    <div class="sobre-inner">
+
+      <!-- Visual stack -->
+      <div class="sobre-img-stack reveal">
+        <div class="sobre-card-bg"></div>
+        <div class="sobre-card-front">
+          <div class="sobre-badge">
+            <svg class="sobre-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Compromisso com o paciente</span>
+          </div>
+          <p style="font-size:13px;color:var(--slate);line-height:1.7;margin-bottom:20px;">A Medline foi fundada com um princípio simples: medicina centrada na pessoa, não nos protocolos.</p>
+          <div class="sobre-values">
+            <div class="sobre-value-item">
+              <div class="sobre-value-dot"></div>
+              <span>Equipa médica certificada e experiente</span>
+            </div>
+            <div class="sobre-value-item">
+              <div class="sobre-value-dot"></div>
+              <span>Equipamento clínico atualizado</span>
+            </div>
+            <div class="sobre-value-item">
+              <div class="sobre-value-dot"></div>
+              <span>Ambiente acolhedor e privacidade garantida</span>
+            </div>
+            <div class="sobre-value-item">
+              <div class="sobre-value-dot"></div>
+              <span>Resultados partilhados de forma clara e rigorosa</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="sobre-text reveal reveal-delay-1">
+        <span class="label">Sobre a Clínica</span>
+        <h2 style="margin-bottom:28px;">Uma clínica construída para a <em style="font-style:italic;color:var(--amber);">sua saúde</em></h2>
+        <p>A Medline nasceu da convicção de que o acesso a cuidados de saúde de qualidade não deve ser complicado. Situada na Boavista, em Luanda, a nossa clínica combina infraestrutura moderna com um atendimento genuinamente humano.</p>
+        <p>A nossa equipa de médicos e especialistas dedica-se a compreender cada paciente na sua singularidade, oferecendo diagnósticos precisos, tratamentos eficazes e acompanhamento contínuo — com a clareza e a honestidade que cada pessoa merece.</p>
+        <p>Mais do que uma clínica, somos um espaço de confiança. Onde o paciente chega com uma preocupação e sai com um caminho.</p>
+        <button class="btn btn-primary open-chat">Marcar consulta agora</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     SERVIÇOS
+════════════════════════════════════════════════════════════ -->
+<section id="servicos" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label">Serviços</span>
+      <h2>Especialidades ao seu dispor</h2>
+    </div>
+
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <h3>Medicina Geral</h3>
+        <p>Consultas de clínica geral para diagnóstico, acompanhamento e prevenção. Referência para qualquer problema de saúde do quotidiano.</p>
+      </div>
+
+      <div class="service-card reveal reveal-delay-1">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <h3>Pediatria</h3>
+        <p>Cuidados dedicados à saúde infantil, desde recém-nascidos até à adolescência, com seguimento personalizado em cada fase.</p>
+      </div>
+
+      <div class="service-card reveal reveal-delay-2">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+        <h3>Análises Clínicas</h3>
+        <p>Colheita e análise laboratorial com resultados rigorosos e entregues de forma célere, para apoio ao diagnóstico e monitorização.</p>
+      </div>
+
+      <div class="service-card reveal reveal-delay-1">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <h3>Ecografia</h3>
+        <p>Exames de imagiologia por ultrassom para avaliação detalhada de órgãos e tecidos, com interpretação especializada no momento.</p>
+      </div>
+
+      <div class="service-card reveal reveal-delay-2">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <h3>Ginecologia</h3>
+        <p>Consultas especializadas em saúde da mulher, rastreios preventivos e acompanhamento ginecológico em todas as fases da vida.</p>
+      </div>
+
+      <div class="service-card reveal reveal-delay-3">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        <h3>Check-up Global</h3>
+        <p>Avaliação médica completa com painel de análises, consulta clínica e relatório detalhado. Prevenção é o melhor investimento em saúde.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     DIFERENCIAIS
+════════════════════════════════════════════════════════════ -->
+<section id="diferenciais" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label">Porque a Medline</span>
+      <h2>O que nos distingue</h2>
+      <p class="lead" style="margin-top:16px;max-width:520px;">Cada detalhe foi pensado para que a experiência clínica seja tão boa quanto o resultado médico.</p>
+    </div>
+    <div class="diff-grid">
+      <div class="diff-item reveal">
+        <span class="diff-num">01</span>
+        <h3>Agendamento sem atrito</h3>
+        <p>Marque a sua consulta em segundos pelo chat, sem chamadas telefónicas, sem filas de espera.</p>
+      </div>
+      <div class="diff-item reveal reveal-delay-1">
+        <span class="diff-num">02</span>
+        <h3>Privacidade absoluta</h3>
+        <p>Consultas individuais, dados protegidos e ambiente desenhado para a sua tranquilidade.</p>
+      </div>
+      <div class="diff-item reveal reveal-delay-2">
+        <span class="diff-num">03</span>
+        <h3>Equipa especializada</h3>
+        <p>Médicos com formação sólida e experiência clínica comprovada, comprometidos com o seu progresso.</p>
+      </div>
+      <div class="diff-item reveal reveal-delay-3">
+        <span class="diff-num">04</span>
+        <h3>Localização central</h3>
+        <p>Situada na Boavista, em Luanda, com fácil acesso e estacionamento disponível para todos os pacientes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     CONTATO
+════════════════════════════════════════════════════════════ -->
+<section id="contato" class="section">
+  <div class="container">
+    <div class="contato-inner">
+      <div class="contato-info reveal">
+        <span class="label">Contacto</span>
+        <h2 style="margin-bottom:16px;">Estamos aqui para si</h2>
+        <p class="lead">Visite-nos, entre em contacto ou marque a sua consulta directamente pelo nosso assistente.</p>
+
+        <div class="contato-details">
+          <div class="contato-item">
+            <div class="contato-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="contato-item-text">
+              <label>Endereço</label>
+              <span>Rua 6-1L, Boavista, Luanda — Angola</span>
+            </div>
+          </div>
+          <div class="contato-item">
+            <div class="contato-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.85a16 16 0 0 0 6 6l.95-.94a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div class="contato-item-text">
+              <label>WhatsApp</label>
+              <span>+244 934 117 888</span>
+            </div>
+          </div>
+          <div class="contato-item">
+            <div class="contato-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="contato-item-text">
+              <label>Horário</label>
+              <span>Segunda a Sábado, 08h00 — 18h00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="contato-cta">
+          <button class="btn btn-primary open-chat">Agendar consulta</button>
+          <button class="btn btn-ghost open-chat">Falar com assistente</button>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="reveal reveal-delay-1">
+        <div class="map-wrap">
+          <iframe
+            title="Localização Medline — Boavista, Luanda"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3942.6!2d13.235!3d-8.835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1a51f15cdc8d2fb5%3A0x860d9bd6c32f3e7a!2sBoavista%2C%20Luanda%2C%20Angola!5e0!3m2!1spt!2sao!4v1680000000000!5m2!1spt!2sao"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <a href="#" class="logo" style="text-decoration:none;">
+          <svg class="logo-mark" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="opacity:.7">
+            <path d="M60 10 C52 10 44 18 44 28 L44 50 C44 50 52 48 60 48 C68 48 76 50 76 50 L76 28 C76 18 68 10 60 10Z" fill="#E8A030"/>
+            <path d="M32 18 C24 22 20 32 24 40 L36 60 C36 60 44 54 50 50 L38 30 C34 22 32 18 32 18Z" fill="#E8A030" opacity=".85"/>
+            <path d="M88 18 C96 22 100 32 96 40 L84 60 C84 60 76 54 70 50 L82 30 C86 22 88 18 88 18Z" fill="#E8A030" opacity=".85"/>
+            <path d="M20 72 C16 80 20 92 30 96 L52 102 C52 102 54 92 56 84 L34 80 C24 76 20 72 20 72Z" fill="#6B7280"/>
+            <path d="M100 72 C104 80 100 92 90 96 L68 102 C68 102 66 92 64 84 L86 80 C96 76 100 72 100 72Z" fill="#6B7280"/>
+            <path d="M60 72 C52 72 44 80 44 90 L44 108 C44 114 52 118 60 118 C68 118 76 114 76 108 L76 90 C76 80 68 72 60 72Z" fill="#6B7280" opacity=".9"/>
+            <path d="M60 22 C58 22 56 23.5 56 26 L56 58 L38 68 L38 72 L56 67 L56 76 L50 80 L50 83 L60 80 L70 83 L70 80 L64 76 L64 67 L82 72 L82 68 L64 58 L64 26 C64 23.5 62 22 60 22Z" fill="white"/>
+            <rect x="52" y="44" width="5" height="4" rx="1" fill="white" opacity=".6"/>
+            <rect x="63" y="44" width="5" height="4" rx="1" fill="white" opacity=".6"/>
+          </svg>
+          <div class="logo-text">
+            <span class="logo-name">Medline</span>
+            <span class="logo-sub">Assistência Médica</span>
+          </div>
+        </a>
+        <p class="footer-copy">Rua 6-1L, Boavista, Luanda<br>+244 934 117 888</p>
+      </div>
+      <div>
+        <p style="font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:14px;">Navegação</p>
+        <div class="footer-links">
+          <a href="#inicio">Início</a>
+          <a href="#sobre">Sobre a Clínica</a>
+          <a href="#servicos">Serviços</a>
+          <a href="#contato">Contacto</a>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:14px;">Atendimento</p>
+        <div class="footer-links">
+          <a href="#" class="open-chat">Agendar consulta</a>
+          <a href="#" class="open-chat">Falar com assistente</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Medline — Assistência Médica. Todos os direitos reservados.</p>
+      <p style="color:rgba(255,255,255,.15);">Boavista, Luanda, Angola</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════════
+     CHAT WIDGET
+════════════════════════════════════════════════════════════ -->
+<button id="chat-fab" aria-label="Abrir chat">
+  <svg class="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+
+<div id="chat-window" role="dialog" aria-label="Chat com assistente Medline" aria-modal="true">
+  <div class="chat-header">
+    <div class="chat-avatar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+    <div class="chat-header-text">
+      <strong>Assistente Medline</strong>
+      <span><span class="online-dot" aria-hidden="true"></span> Disponível agora</span>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chat-messages">
+    <!-- Welcome message injected by JS -->
+  </div>
+
+  <div class="typing-indicator" id="typing" aria-live="polite" aria-label="A escrever...">
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+  </div>
+
+  <div class="chat-footer">
+    <div class="chat-input-row">
+      <textarea
+        id="chat-input"
+        class="chat-input"
+        placeholder="Escreva a sua mensagem..."
+        rows="1"
+        aria-label="Mensagem"
+        autocomplete="off"
+      ></textarea>
+      <button class="chat-send" id="chat-send" aria-label="Enviar mensagem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+/* ── CONFIG ─────────────────────────────────────────────── */
+const SERVER_URL = 'https://primeflow-chat-server.onrender.com/chat';
+
+const SYSTEM = `Você é a assistente virtual da Medline — Assistência Médica, uma clínica premium localizada na Rua 6-1L, Boavista, em Luanda, Angola.
+
+O seu principal objetivo é ajudar os pacientes a agendar consultas de forma natural e acolhedora.
+
+COMPORTAMENTO:
+- Seja calorosa, empática e profissional em todos os momentos
+- Conduza a conversa de forma natural em direção ao agendamento
+- Faça perguntas suaves para compreender a necessidade do paciente
+- Nunca mencione o número de WhatsApp, a menos que o paciente o solicite explicitamente
+- Priorize sempre o agendamento diretamente pelo chat
+- Use linguagem simples, humana e confiável
+- Evite respostas robóticas ou genéricas
+- Responda sempre em Português
+
+ESPECIALIDADES DISPONÍVEIS: Medicina Geral, Pediatria, Ginecologia, Análises Clínicas, Ecografia, Check-up Global.
+
+HORÁRIO: Segunda a Sábado, 08h00 às 18h00.
+
+LOCALIZAÇÃO: Rua 6-1L, Boavista, Luanda, Angola.
+
+TOM DE VOZ:
+- "Posso ajudar a encontrar o melhor horário para si"
+- "Se quiser, posso já verificar disponibilidade para atendimento"
+- "Qual seria o melhor dia para si?"
+
+Nunca seja forçada. Seja genuinamente prestável.`;
+
+/* ── STATE ──────────────────────────────────────────────── */
+let chatOpen = false;
+let isLoading = false;
+let chatHistory = [];
+let welcomeSent = false;
+
+/* ── ELEMENTS ───────────────────────────────────────────── */
+const fab        = document.getElementById('chat-fab');
+const chatWin    = document.getElementById('chat-window');
+const messages   = document.getElementById('chat-messages');
+const input      = document.getElementById('chat-input');
+const sendBtn    = document.getElementById('chat-send');
+const typing     = document.getElementById('typing');
+
+/* ── HELPERS ────────────────────────────────────────────── */
+function getTime() {
+  return new Date().toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' });
+}
+
+function appendMessage(role, text) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg msg-${role}`;
+  wrap.innerHTML = `
+    <div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>
+    <div class="msg-time">${getTime()}</div>
+  `;
+  messages.appendChild(wrap);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showTyping() {
+  typing.classList.add('show');
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function hideTyping() {
+  typing.classList.remove('show');
+}
+
+/* ── OPEN / CLOSE ───────────────────────────────────────── */
+function openChat() {
+  chatOpen = true;
+  chatWin.classList.add('open');
+  fab.classList.add('open');
+  fab.setAttribute('aria-expanded','true');
+  input.focus();
+  if (!welcomeSent) {
+    welcomeSent = true;
+    setTimeout(() => {
+      appendMessage('bot', 'Olá! Bem-vindo à Medline. Estou aqui para o ajudar a agendar a sua consulta ou para responder a qualquer questão.\n\nComo posso ajudar?');
+    }, 400);
+  }
+}
+
+function closeChat() {
+  chatOpen = false;
+  chatWin.classList.remove('open');
+  fab.classList.remove('open');
+  fab.setAttribute('aria-expanded','false');
+}
+
+fab.addEventListener('click', () => chatOpen ? closeChat() : openChat());
+
+document.querySelectorAll('.open-chat').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    openChat();
+  });
+});
+
+/* ── SEND MESSAGE ───────────────────────────────────────── */
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  isLoading = true;
+  input.value = '';
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  appendMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const res = await fetch(SERVER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHistory, system: SYSTEM })
+    });
+
+    const data = await res.json();
+    hideTyping();
+
+    if (data.reply) {
+      appendMessage('bot', data.reply);
+      chatHistory.push({ role: 'assistant', content: data.reply });
+    } else if (data.error?.message) {
+      appendMessage('bot', 'Pedimos desculpa, ocorreu um problema. Por favor, tente novamente em breve.');
+      console.error('Chat error:', data.error.message);
+    } else {
+      appendMessage('bot', 'Pedimos desculpa, não consegui processar a sua mensagem. Tente novamente.');
+    }
+  } catch (err) {
+    hideTyping();
+    appendMessage('bot', 'Sem ligação ao servidor. Verifique a sua internet e tente novamente.');
+    console.error('Fetch error:', err);
+    // Remove failed message from history
+    chatHistory.pop();
+  } finally {
+    isLoading = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+sendBtn.addEventListener('click', sendMessage);
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Auto-resize textarea
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+});
+
+/* ── SCROLL REVEAL ──────────────────────────────────────── */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── HEADER SCROLL ──────────────────────────────────────── */
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 12);
+}, { passive: true });
+
+/* ── MOBILE MENU ────────────────────────────────────────── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+});
+document.querySelectorAll('.mobile-nav, .mobile-menu .btn').forEach(el => {
+  el.addEventListener('click', () => mobileMenu.classList.remove('open'));
+});
+
+/* ── SMOOTH SCROLL ──────────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72;
+      window.scrollTo({ top: target.offsetTop - offset, behavior: 'smooth' });
+    }
+  });
+});
+</script>
+</body>
+</html>
